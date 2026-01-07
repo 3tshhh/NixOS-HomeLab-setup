@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# -------- paths --------
+SRC_DIR="$(pwd)"
+DEST_DIR="/etc/nixos"
+
+FILES=(
+  "configuration.nix"
+  "docker.nix"
+  "scripts.nix"
+)
+
+echo "🔁 Copying NixOS configuration files..."
+
+for file in "${FILES[@]}"; do
+  if [[ ! -f "$SRC_DIR/$file" ]]; then
+    echo "❌ Missing file: $file"
+    exit 1
+  fi
+
+  sudo cp "$SRC_DIR/$file" "$DEST_DIR/$file"
+  echo "✔ Copied $file"
+done
+
+echo "🚀 Rebuilding NixOS..."
+sudo nixos-rebuild switch
+
+echo "✅ NixOS successfully updated"
